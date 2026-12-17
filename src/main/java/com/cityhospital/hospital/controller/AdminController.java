@@ -179,8 +179,7 @@ public class AdminController {
         String s = search.trim();
         List<User> patients = s.isEmpty()
                 ? userRepository.findByRoleOrderByCreatedAtDesc("patient")
-                : userRepository.findByRoleAndFullNameContainingOrRoleAndEmailContainingOrderByCreatedAtDesc(
-                        "patient", s, "patient", s);
+                : userRepository.searchPatients(s);
         Map<Long, Long> appointmentCounts = new HashMap<>();
         for (User p : patients) {
             appointmentCounts.put(p.getId(), appointmentRepository.countByPatientId(p.getId()));

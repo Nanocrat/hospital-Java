@@ -2,6 +2,8 @@ package com.cityhospital.hospital.repository;
 
 import com.cityhospital.hospital.model.User;
 import org.springframework.data.jpa.repository.JpaRepository;
+import org.springframework.data.jpa.repository.Query;
+import org.springframework.data.repository.query.Param;
 import java.util.List;
 import java.util.Optional;
 
@@ -19,7 +21,10 @@ public interface UserRepository extends JpaRepository<User, Long> {
 
     List<User> findByRoleOrderByCreatedAtDesc(String role);
 
-    // Admin patient search: name OR email contains the search text
-    List<User> findByRoleAndFullNameContainingOrRoleAndEmailContainingOrderByCreatedAtDesc(
-            String role1, String name, String role2, String email);
+    // Admin patient search: name OR email contains the search text.
+    // @Query lets us write the query ourselves (JPQL: like SQL, but uses the Java class/field names).
+    @Query("SELECT u FROM User u WHERE u.role = 'patient' "
+            + "AND (u.fullName LIKE %:text% OR u.email LIKE %:text%) "
+            + "ORDER BY u.createdAt DESC")
+    List<User> searchPatients(@Param("text") String text);
 }
