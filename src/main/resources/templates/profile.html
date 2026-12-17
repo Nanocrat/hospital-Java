@@ -1,0 +1,58 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org">
+<head th:replace="~{fragments/layout :: head('My Profile')}"></head>
+<body class="d-flex flex-column min-vh-100">
+<nav th:replace="~{fragments/layout :: navbar}"></nav>
+<main class="container py-4 flex-grow-1">
+    <th:block th:replace="~{fragments/layout :: messages}"></th:block>
+
+    <div class="form-box"><div class="card shadow-sm"><div class="card-body p-4">
+        <h2 class="mb-1">My Profile</h2>
+        <p class="text-muted">
+            Role: <span class="badge bg-info text-dark" th:text="${#strings.capitalize(user.role)}">patient</span>
+            &middot; Member since <span th:text="${#temporals.format(user.createdAt, 'dd MMM yyyy')}"></span>
+        </p>
+
+        <!-- Each role sees different details on its profile -->
+        <ul class="list-group mb-4" th:if="${user.role == 'patient'}">
+            <li class="list-group-item">Gender: <span th:text="${#strings.capitalize(user.gender)}"></span></li>
+            <li class="list-group-item">Date of birth: <span th:text="${user.dateOfBirth}"></span></li>
+            <li class="list-group-item">Appointments booked: <span th:text="${appointmentCount}"></span></li>
+        </ul>
+        <ul class="list-group mb-4" th:if="${user.role == 'doctor' and doctor != null}">
+            <li class="list-group-item">Department: <span th:text="${doctor.department != null ? doctor.department.name : 'No department'}"></span></li>
+            <li class="list-group-item">Specialization: <span th:text="${doctor.specialization}"></span></li>
+            <li class="list-group-item">Appointments with me: <span th:text="${appointmentCount}"></span></li>
+        </ul>
+        <ul class="list-group mb-4" th:if="${user.role == 'admin'}">
+            <li class="list-group-item">Access: full control of doctors, departments, patients and appointments</li>
+            <li class="list-group-item">Total user accounts: <span th:text="${userCount}"></span></li>
+        </ul>
+
+        <form method="post" action="/profile" th:object="${form}">
+            <div class="mb-3">
+                <label class="form-label">Email (cannot be changed)</label>
+                <input class="form-control" type="email" th:value="${user.email}" disabled>
+            </div>
+            <div class="mb-3">
+                <label class="form-label" for="fullName">Full name</label>
+                <input class="form-control" type="text" th:field="*{fullName}" th:errorclass="is-invalid" required minlength="3">
+                <div class="invalid-feedback" th:errors="*{fullName}"></div>
+            </div>
+            <div class="mb-3">
+                <label class="form-label" for="phone">Phone</label>
+                <input class="form-control" type="tel" th:field="*{phone}" th:errorclass="is-invalid" required pattern="[0-9]{8,15}">
+                <div class="invalid-feedback" th:errors="*{phone}"></div>
+            </div>
+            <div class="mb-4">
+                <label class="form-label" for="newPassword">New password <small class="text-muted">(leave empty to keep the old one)</small></label>
+                <input class="form-control" type="password" th:field="*{newPassword}" th:errorclass="is-invalid" minlength="6">
+                <div class="invalid-feedback" th:errors="*{newPassword}"></div>
+            </div>
+            <button class="btn btn-primary w-100" type="submit">Save changes</button>
+        </form>
+    </div></div></div>
+</main>
+<th:block th:replace="~{fragments/layout :: footer}"></th:block>
+</body>
+</html>

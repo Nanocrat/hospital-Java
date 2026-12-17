@@ -1,0 +1,57 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org">
+<head th:replace="~{fragments/layout :: head('Departments')}"></head>
+<body class="d-flex flex-column min-vh-100">
+<nav th:replace="~{fragments/layout :: navbar}"></nav>
+<main class="container py-4 flex-grow-1">
+    <th:block th:replace="~{fragments/layout :: messages}"></th:block>
+
+    <h2 class="mb-4">Departments</h2>
+    <div class="row g-4">
+        <!-- Add / Edit form: an empty id means "Add", a filled id means "Edit" -->
+        <div class="col-lg-4"><div class="card shadow-sm"><div class="card-body">
+            <h5 th:text="${department.id == null} ? 'Add department' : 'Edit department'">Add department</h5>
+            <form method="post" action="/admin/departments/save" th:object="${department}">
+                <input type="hidden" th:field="*{id}">
+                <div class="mb-3">
+                    <label class="form-label" for="name">Name</label>
+                    <input class="form-control" th:field="*{name}" th:errorclass="is-invalid" required minlength="2" maxlength="100">
+                    <div class="invalid-feedback" th:errors="*{name}"></div>
+                </div>
+                <div class="mb-3">
+                    <label class="form-label" for="description">Description</label>
+                    <textarea class="form-control" th:field="*{description}" th:errorclass="is-invalid" rows="3" maxlength="500"></textarea>
+                    <div class="invalid-feedback" th:errors="*{description}"></div>
+                </div>
+                <button class="btn btn-primary" type="submit" th:text="${department.id == null} ? 'Add' : 'Save'">Add</button>
+                <a th:if="${department.id != null}" href="/admin/departments" class="btn btn-outline-secondary">Cancel</a>
+            </form>
+        </div></div></div>
+
+        <!-- List of departments -->
+        <div class="col-lg-8"><div class="table-responsive">
+            <table class="table table-striped bg-white align-middle">
+                <thead class="table-dark"><tr><th>Name</th><th>Description</th><th>Doctors</th><th></th></tr></thead>
+                <tbody>
+                    <tr th:if="${departments.isEmpty()}"><td colspan="4" class="text-center text-muted">No departments yet.</td></tr>
+                    <tr th:each="d : ${departments}">
+                        <td th:text="${d.name}"></td>
+                        <td th:text="${d.description}"></td>
+                        <td th:text="${doctorCounts[d.id]}"></td>
+                        <td class="text-nowrap">
+                            <a th:href="@{/admin/departments(edit=${d.id})}" class="btn btn-sm btn-outline-primary">Edit</a>
+                            <form method="post" action="/admin/departments/delete" class="d-inline"
+                                  data-confirm="Delete this department? Its doctors will have no department.">
+                                <input type="hidden" name="id" th:value="${d.id}">
+                                <button class="btn btn-sm btn-danger" type="submit">Delete</button>
+                            </form>
+                        </td>
+                    </tr>
+                </tbody>
+            </table>
+        </div></div>
+    </div>
+</main>
+<th:block th:replace="~{fragments/layout :: footer}"></th:block>
+</body>
+</html>

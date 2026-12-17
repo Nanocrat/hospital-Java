@@ -1,0 +1,36 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org">
+<head th:replace="~{fragments/layout :: head('History')}"></head>
+<body class="d-flex flex-column min-vh-100">
+<nav th:replace="~{fragments/layout :: navbar}"></nav>
+<main class="container py-4 flex-grow-1">
+    <th:block th:replace="~{fragments/layout :: messages}"></th:block>
+
+    <h2 class="mb-3" th:text="${currentRole == 'admin'} ? 'Activity history (all users)' : 'My activity history'">History</h2>
+
+    <div class="alert alert-info" th:if="${logs.isEmpty()}">No activity yet.</div>
+
+    <div class="table-responsive" th:unless="${logs.isEmpty()}">
+        <table class="table table-striped table-hover bg-white align-middle">
+            <thead class="table-dark">
+                <tr>
+                    <th>Date &amp; time</th>
+                    <th th:if="${currentRole == 'admin'}">User</th>
+                    <th th:if="${currentRole == 'admin'}">Role</th>
+                    <th>Action</th>
+                </tr>
+            </thead>
+            <tbody>
+                <tr th:each="log : ${logs}">
+                    <td th:text="${#temporals.format(log.createdAt, 'yyyy-MM-dd HH:mm')}"></td>
+                    <td th:if="${currentRole == 'admin'}" th:text="${log.user.fullName}"></td>
+                    <td th:if="${currentRole == 'admin'}" th:text="${log.user.role}"></td>
+                    <td th:text="${log.action}"></td>
+                </tr>
+            </tbody>
+        </table>
+    </div>
+</main>
+<th:block th:replace="~{fragments/layout :: footer}"></th:block>
+</body>
+</html>

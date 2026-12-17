@@ -1,0 +1,47 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org">
+<head th:replace="~{fragments/layout :: head('Home')}"></head>
+<body class="d-flex flex-column min-vh-100">
+<nav th:replace="~{fragments/layout :: navbar}"></nav>
+<main class="container py-4 flex-grow-1">
+    <th:block th:replace="~{fragments/layout :: messages}"></th:block>
+
+    <section class="hero mb-5 text-center">
+        <h1 class="display-5 fw-bold">Welcome to City Hospital</h1>
+        <p class="lead">Book appointments online, follow your visits, and get notes from your doctor &mdash; all in one place.</p>
+        <a href="/register" class="btn btn-light btn-lg me-2">Register as a patient</a>
+        <a href="/login" class="btn btn-outline-light btn-lg">Login</a>
+    </section>
+
+    <h2 class="mb-3">Who is this website for?</h2>
+    <div class="row g-4 mb-5">
+        <div class="col-md-4"><div class="card h-100 card-hover"><div class="card-body">
+            <h5 class="card-title">&#129658; Patients</h5>
+            <p class="card-text">Register, book appointments with a doctor, cancel them and read the doctor's notes.</p>
+        </div></div></div>
+        <div class="col-md-4"><div class="card h-100 card-hover"><div class="card-body">
+            <h5 class="card-title">&#129658; Doctors</h5>
+            <p class="card-text">See the appointments booked with you, confirm or complete them and write notes.</p>
+        </div></div></div>
+        <div class="col-md-4"><div class="card h-100 card-hover"><div class="card-body">
+            <h5 class="card-title">&#128736; Admins</h5>
+            <p class="card-text">Manage doctors, departments, patients and every appointment in the hospital.</p>
+        </div></div></div>
+    </div>
+
+    <h2 class="mb-3">Our Departments</h2>
+    <div class="row g-4">
+        <div class="col-12" th:if="${departments.isEmpty()}">
+            <div class="alert alert-info">No departments yet.</div>
+        </div>
+        <div class="col-sm-6 col-lg-3" th:each="dept : ${departments}">
+            <div class="card h-100 border-primary card-hover"><div class="card-body">
+                <h5 class="card-title text-primary" th:text="${dept.name}">Name</h5>
+                <p class="card-text" th:text="${dept.description}">Description</p>
+            </div></div>
+        </div>
+    </div>
+</main>
+<th:block th:replace="~{fragments/layout :: footer}"></th:block>
+</body>
+</html>

@@ -1,0 +1,46 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org">
+<head th:replace="~{fragments/layout :: head('Doctor Dashboard')}"></head>
+<body class="d-flex flex-column min-vh-100">
+<nav th:replace="~{fragments/layout :: navbar}"></nav>
+<main class="container py-4 flex-grow-1">
+    <th:block th:replace="~{fragments/layout :: messages}"></th:block>
+
+    <h2 class="mb-3">Appointments booked with me</h2>
+
+    <div class="alert alert-info" th:if="${appointments.isEmpty()}">You have no appointments yet.</div>
+
+    <div class="row g-4">
+        <div class="col-md-6 col-lg-4" th:each="a : ${appointments}">
+            <div class="card h-100 shadow-sm">
+                <div class="card-header d-flex justify-content-between">
+                    <strong th:text="${a.appointmentDate} + ' · ' + ${a.appointmentTime}"></strong>
+                    <span class="badge" th:classappend="${a.badge}" th:text="${#strings.capitalize(a.status)}"></span>
+                </div>
+                <div class="card-body">
+                    <h5 class="card-title" th:text="${a.patient.fullName}"></h5>
+                    <p class="mb-1"><small class="text-muted"
+                        th:text="${#strings.capitalize(a.patient.gender)} + ' · born ' + ${a.patient.dateOfBirth ?: '-'} + ' · ☎ ' + ${a.patient.phone}"></small></p>
+                    <p><strong>Reason:</strong> <span th:text="${a.reason}"></span></p>
+
+                    <form method="post" action="/doctor/update">
+                        <input type="hidden" name="appointmentId" th:value="${a.id}">
+                        <div class="mb-2">
+                            <select class="form-select form-select-sm" name="status">
+                                <option th:each="s : ${statuses}" th:value="${s}" th:text="${#strings.capitalize(s)}" th:selected="${s == a.status}"></option>
+                            </select>
+                        </div>
+                        <div class="mb-2">
+                            <textarea class="form-control form-control-sm" name="doctorNotes" rows="2" maxlength="1000"
+                                      placeholder="Notes for the patient" th:text="${a.doctorNotes}"></textarea>
+                        </div>
+                        <button class="btn btn-sm btn-primary w-100" type="submit">Save</button>
+                    </form>
+                </div>
+            </div>
+        </div>
+    </div>
+</main>
+<th:block th:replace="~{fragments/layout :: footer}"></th:block>
+</body>
+</html>

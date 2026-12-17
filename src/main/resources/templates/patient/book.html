@@ -1,0 +1,56 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org">
+<head th:replace="~{fragments/layout :: head('Book Appointment')}"></head>
+<body class="d-flex flex-column min-vh-100">
+<nav th:replace="~{fragments/layout :: navbar}"></nav>
+<main class="container py-4 flex-grow-1">
+    <th:block th:replace="~{fragments/layout :: messages}"></th:block>
+
+    <div class="form-box"><div class="card shadow-sm"><div class="card-body p-4">
+        <h2 class="mb-4 text-center">Book an appointment</h2>
+
+        <form method="post" action="/patient/book" th:object="${form}">
+            <!-- Errors not tied to one field, e.g. "doctor already booked" -->
+            <div class="alert alert-danger" th:if="${#fields.hasGlobalErrors()}">
+                <div th:each="err : ${#fields.globalErrors()}" th:text="${err}"></div>
+            </div>
+
+            <div class="mb-3">
+                <label class="form-label" for="doctorId">Doctor</label>
+                <select class="form-select" th:field="*{doctorId}" th:errorclass="is-invalid" required>
+                    <option value="">Choose a doctor...</option>
+                    <option th:each="d : ${doctors}" th:value="${d.id}"
+                            th:text="${d.user.fullName} + ' — ' + (${d.department != null} ? ${d.department.name} : 'No department') + ' (' + ${d.specialization} + ')'"></option>
+                </select>
+                <div class="invalid-feedback" th:errors="*{doctorId}"></div>
+            </div>
+            <div class="row">
+                <div class="col-6 mb-3">
+                    <label class="form-label" for="appointmentDate">Date</label>
+                    <input class="form-control" type="date" th:field="*{appointmentDate}" th:errorclass="is-invalid" required
+                           th:min="${#temporals.format(#temporals.createToday(), 'yyyy-MM-dd')}">
+                    <div class="invalid-feedback" th:errors="*{appointmentDate}"></div>
+                </div>
+                <div class="col-6 mb-3">
+                    <label class="form-label" for="appointmentTime">Time</label>
+                    <select class="form-select" th:field="*{appointmentTime}" th:errorclass="is-invalid" required>
+                        <option value="">Choose a time...</option>
+                        <option th:each="t : ${times}" th:value="${t}" th:text="${t}"></option>
+                    </select>
+                    <div class="invalid-feedback" th:errors="*{appointmentTime}"></div>
+                </div>
+            </div>
+            <div class="mb-4">
+                <label class="form-label" for="reason">Reason for the visit</label>
+                <textarea class="form-control" th:field="*{reason}" th:errorclass="is-invalid" rows="3" required minlength="5" maxlength="255"></textarea>
+                <div class="invalid-feedback" th:errors="*{reason}"></div>
+                <!-- Character counter, updated by js/main.js -->
+                <div id="reasonCounter" class="form-text text-end"></div>
+            </div>
+            <button class="btn btn-success w-100" type="submit">Book</button>
+        </form>
+    </div></div></div>
+</main>
+<th:block th:replace="~{fragments/layout :: footer}"></th:block>
+</body>
+</html>

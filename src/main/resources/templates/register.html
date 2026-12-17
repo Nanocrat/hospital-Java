@@ -1,0 +1,67 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org">
+<head th:replace="~{fragments/layout :: head('Register')}"></head>
+<body class="d-flex flex-column min-vh-100">
+<nav th:replace="~{fragments/layout :: navbar}"></nav>
+<main class="container py-4 flex-grow-1">
+    <th:block th:replace="~{fragments/layout :: messages}"></th:block>
+
+    <div class="form-box"><div class="card shadow-sm"><div class="card-body p-4">
+        <h2 class="mb-4 text-center">Create a patient account</h2>
+
+        <!-- th:object binds the form to the RegisterForm Java object.
+             *{field} reads a field, #fields.errors shows the validation messages. -->
+        <form method="post" action="/register" th:object="${form}">
+            <div class="mb-3">
+                <label class="form-label" for="fullName">Full name</label>
+                <input class="form-control" type="text" th:field="*{fullName}" th:errorclass="is-invalid" required minlength="3">
+                <div class="invalid-feedback" th:errors="*{fullName}"></div>
+            </div>
+            <div class="mb-3">
+                <label class="form-label" for="email">Email</label>
+                <input class="form-control" type="email" th:field="*{email}" th:errorclass="is-invalid" required>
+                <div class="invalid-feedback" th:errors="*{email}"></div>
+            </div>
+            <div class="mb-3">
+                <label class="form-label" for="phone">Phone</label>
+                <input class="form-control" type="tel" th:field="*{phone}" th:errorclass="is-invalid" required pattern="[0-9]{8,15}" placeholder="Numbers only">
+                <div class="invalid-feedback" th:errors="*{phone}"></div>
+            </div>
+            <div class="row">
+                <div class="col-6 mb-3">
+                    <label class="form-label" for="gender">Gender</label>
+                    <select class="form-select" th:field="*{gender}" th:errorclass="is-invalid" required>
+                        <option value="">Choose...</option>
+                        <option value="male">Male</option>
+                        <option value="female">Female</option>
+                    </select>
+                    <div class="invalid-feedback" th:errors="*{gender}"></div>
+                </div>
+                <div class="col-6 mb-3">
+                    <label class="form-label" for="dateOfBirth">Date of birth</label>
+                    <input class="form-control" type="date" th:field="*{dateOfBirth}" th:errorclass="is-invalid" required
+                           th:max="${#temporals.format(#temporals.createToday(), 'yyyy-MM-dd')}">
+                    <div class="invalid-feedback" th:errors="*{dateOfBirth}"></div>
+                </div>
+            </div>
+            <div class="mb-3">
+                <label class="form-label" for="password">Password</label>
+                <input class="form-control" type="password" th:field="*{password}" th:errorclass="is-invalid" required minlength="6">
+                <div class="invalid-feedback" th:errors="*{password}"></div>
+            </div>
+            <div class="mb-4">
+                <label class="form-label" for="confirmPassword">Confirm password</label>
+                <input class="form-control" type="password" th:field="*{confirmPassword}" th:errorclass="is-invalid" required minlength="6">
+                <div class="invalid-feedback" th:errors="*{confirmPassword}"></div>
+                <!-- Filled in live by js/main.js while the user types -->
+                <div id="passwordMatch" class="form-text" data-ok="Passwords match" data-bad="Passwords do not match"></div>
+            </div>
+            <button class="btn btn-primary w-100" type="submit">Register</button>
+        </form>
+
+        <p class="text-center mt-3 mb-0">Already have an account? <a href="/login">Log in</a></p>
+    </div></div></div>
+</main>
+<th:block th:replace="~{fragments/layout :: footer}"></th:block>
+</body>
+</html>

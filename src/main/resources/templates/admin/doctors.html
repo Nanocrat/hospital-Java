@@ -1,0 +1,88 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org">
+<head th:replace="~{fragments/layout :: head('Doctors')}"></head>
+<body class="d-flex flex-column min-vh-100">
+<nav th:replace="~{fragments/layout :: navbar}"></nav>
+<main class="container py-4 flex-grow-1">
+    <th:block th:replace="~{fragments/layout :: messages}"></th:block>
+
+    <h2 class="mb-4">Doctors</h2>
+    <div class="row g-4">
+        <!-- Add doctor form -->
+        <div class="col-lg-4"><div class="card shadow-sm"><div class="card-body">
+            <h5>Add doctor</h5>
+            <form method="post" action="/admin/doctors/add" th:object="${form}">
+                <div class="mb-2">
+                    <label class="form-label" for="fullName">Full name</label>
+                    <input class="form-control" th:field="*{fullName}" th:errorclass="is-invalid" required minlength="3" placeholder="Dr. ...">
+                    <div class="invalid-feedback" th:errors="*{fullName}"></div>
+                </div>
+                <div class="mb-2">
+                    <label class="form-label" for="email">Email</label>
+                    <input class="form-control" type="email" th:field="*{email}" th:errorclass="is-invalid" required>
+                    <div class="invalid-feedback" th:errors="*{email}"></div>
+                </div>
+                <div class="mb-2">
+                    <label class="form-label" for="phone">Phone</label>
+                    <input class="form-control" type="tel" th:field="*{phone}" th:errorclass="is-invalid" required pattern="[0-9]{8,15}">
+                    <div class="invalid-feedback" th:errors="*{phone}"></div>
+                </div>
+                <div class="mb-2">
+                    <label class="form-label" for="gender">Gender</label>
+                    <select class="form-select" th:field="*{gender}" th:errorclass="is-invalid" required>
+                        <option value="">Choose...</option>
+                        <option value="male">Male</option>
+                        <option value="female">Female</option>
+                    </select>
+                    <div class="invalid-feedback" th:errors="*{gender}"></div>
+                </div>
+                <div class="mb-2">
+                    <label class="form-label" for="departmentId">Department</label>
+                    <select class="form-select" th:field="*{departmentId}" th:errorclass="is-invalid" required>
+                        <option value="">Choose...</option>
+                        <option th:each="dep : ${departments}" th:value="${dep.id}" th:text="${dep.name}"></option>
+                    </select>
+                    <div class="invalid-feedback" th:errors="*{departmentId}"></div>
+                </div>
+                <div class="mb-2">
+                    <label class="form-label" for="specialization">Specialization</label>
+                    <input class="form-control" th:field="*{specialization}" th:errorclass="is-invalid" required minlength="3" placeholder="e.g. Cardiologist">
+                    <div class="invalid-feedback" th:errors="*{specialization}"></div>
+                </div>
+                <div class="mb-3">
+                    <label class="form-label" for="password">Starting password</label>
+                    <input class="form-control" type="password" th:field="*{password}" th:errorclass="is-invalid" required minlength="6">
+                    <div class="invalid-feedback" th:errors="*{password}"></div>
+                </div>
+                <button class="btn btn-success w-100" type="submit">Add doctor</button>
+            </form>
+        </div></div></div>
+
+        <!-- Doctors table -->
+        <div class="col-lg-8"><div class="table-responsive">
+            <table class="table table-striped align-middle">
+                <thead class="table-dark">
+                    <tr><th>Name</th><th>Department</th><th>Contact</th><th>Appointments</th><th>Action</th></tr>
+                </thead>
+                <tbody>
+                    <tr th:if="${doctors.isEmpty()}"><td colspan="5" class="text-center text-muted">No doctors found.</td></tr>
+                    <tr th:each="d : ${doctors}">
+                        <td><span th:text="${d.user.fullName}"></span><br><small class="text-muted" th:text="${d.specialization}"></small></td>
+                        <td th:text="${d.department != null ? d.department.name : 'No department'}"></td>
+                        <td><small><span th:text="${d.user.email}"></span><br><span th:text="${d.user.phone}"></span></small></td>
+                        <td th:text="${appointmentCounts[d.id]}"></td>
+                        <td>
+                            <form method="post" action="/admin/doctors/delete" data-confirm="Delete this doctor and all their appointments?">
+                                <input type="hidden" name="userId" th:value="${d.user.id}">
+                                <button class="btn btn-sm btn-danger" type="submit">Delete</button>
+                            </form>
+                        </td>
+                    </tr>
+                </tbody>
+            </table>
+        </div></div>
+    </div>
+</main>
+<th:block th:replace="~{fragments/layout :: footer}"></th:block>
+</body>
+</html>

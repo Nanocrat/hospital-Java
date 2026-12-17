@@ -1,0 +1,47 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org">
+<head th:replace="~{fragments/layout :: head('My Appointments')}"></head>
+<body class="d-flex flex-column min-vh-100">
+<nav th:replace="~{fragments/layout :: navbar}"></nav>
+<main class="container py-4 flex-grow-1">
+    <th:block th:replace="~{fragments/layout :: messages}"></th:block>
+
+    <div class="d-flex justify-content-between align-items-center mb-3">
+        <h2 class="mb-0">My Appointments</h2>
+        <a href="/patient/book" class="btn btn-success">+ Book appointment</a>
+    </div>
+
+    <div class="alert alert-info" th:if="${appointments.isEmpty()}">
+        You have no appointments yet. <a href="/patient/book">Book one now</a>.
+    </div>
+
+    <div class="table-responsive" th:unless="${appointments.isEmpty()}">
+        <table class="table table-striped table-hover bg-white align-middle">
+            <thead class="table-primary">
+                <tr><th>Date</th><th>Time</th><th>Doctor</th><th>Department</th><th>Reason</th><th>Status</th><th>Doctor notes</th><th></th></tr>
+            </thead>
+            <tbody>
+                <tr th:each="a : ${appointments}">
+                    <td th:text="${a.appointmentDate}"></td>
+                    <td th:text="${a.appointmentTime}"></td>
+                    <td><span th:text="${a.doctor.user.fullName}"></span><br>
+                        <small class="text-muted" th:text="${a.doctor.specialization}"></small></td>
+                    <td th:text="${a.doctor.department != null ? a.doctor.department.name : '-'}"></td>
+                    <td th:text="${a.reason}"></td>
+                    <td><span class="badge" th:classappend="${a.badge}" th:text="${#strings.capitalize(a.status)}"></span></td>
+                    <td th:text="${a.doctorNotes}"></td>
+                    <td>
+                        <form th:if="${a.cancellable}" method="post" action="/patient/cancel" class="d-inline"
+                              data-confirm="Cancel this appointment?">
+                            <input type="hidden" name="id" th:value="${a.id}">
+                            <button class="btn btn-sm btn-outline-danger" type="submit">Cancel</button>
+                        </form>
+                    </td>
+                </tr>
+            </tbody>
+        </table>
+    </div>
+</main>
+<th:block th:replace="~{fragments/layout :: footer}"></th:block>
+</body>
+</html>
