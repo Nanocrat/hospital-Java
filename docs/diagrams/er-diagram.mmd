@@ -1,0 +1,49 @@
+---
+title: City Hospital - database schema (ER diagram)
+---
+erDiagram
+    USERS ||--o| DOCTORS : "can be a"
+    DEPARTMENTS |o--o{ DOCTORS : "has"
+    USERS ||--o{ APPOINTMENTS : "books (patient)"
+    DOCTORS ||--o{ APPOINTMENTS : "handles"
+    USERS ||--o{ ACTIVITY_LOG : "does"
+
+    USERS {
+        bigint id PK
+        varchar full_name
+        varchar email UK
+        varchar password "BCrypt hash"
+        varchar phone
+        varchar gender
+        date date_of_birth
+        varchar role "admin, doctor, patient"
+        datetime created_at
+    }
+    DEPARTMENTS {
+        bigint id PK
+        varchar name UK
+        varchar description
+    }
+    DOCTORS {
+        bigint id PK
+        bigint user_id FK,UK
+        bigint department_id FK
+        varchar specialization
+    }
+    APPOINTMENTS {
+        bigint id PK
+        bigint patient_id FK
+        bigint doctor_id FK
+        date appointment_date
+        time appointment_time
+        varchar reason
+        varchar status "pending, confirmed, completed, cancelled"
+        varchar doctor_notes
+        datetime created_at
+    }
+    ACTIVITY_LOG {
+        bigint id PK
+        bigint user_id FK
+        varchar action
+        datetime created_at
+    }

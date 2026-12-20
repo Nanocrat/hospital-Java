@@ -1,0 +1,52 @@
+---
+title: City Hospital - UML class diagram (domain model)
+---
+classDiagram
+    direction LR
+
+    class User {
+        -Long id
+        -String fullName
+        -String email
+        -String password
+        -String phone
+        -String gender
+        -LocalDate dateOfBirth
+        -String role
+        -LocalDateTime createdAt
+    }
+
+    class Doctor {
+        -Long id
+        -String specialization
+    }
+
+    class Department {
+        -Long id
+        -String name
+        -String description
+    }
+
+    class Appointment {
+        -Long id
+        -LocalDate appointmentDate
+        -LocalTime appointmentTime
+        -String reason
+        -String status
+        -String doctorNotes
+        -LocalDateTime createdAt
+        +getBadge() String
+        +isCancellable() boolean
+    }
+
+    class ActivityLog {
+        -Long id
+        -String action
+        -LocalDateTime createdAt
+    }
+
+    Doctor "0..1" --> "1" User : is a
+    Doctor "0..*" --> "0..1" Department : works in
+    Appointment "0..*" --> "1" User : patient
+    Appointment "0..*" --> "1" Doctor : with
+    ActivityLog "0..*" --> "1" User : done by

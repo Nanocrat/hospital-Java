@@ -1,0 +1,103 @@
+---
+title: City Hospital - UML class diagram (MVC layers)
+---
+classDiagram
+    direction TB
+
+    namespace Controllers {
+        class AuthController {
+            +home() String
+            +login(email, password, remember) String
+            +register(RegisterForm) String
+            +logout() String
+        }
+        class PatientController {
+            +myAppointments() String
+            +book(BookingForm) String
+            +cancel(id) String
+        }
+        class DoctorController {
+            +appointments() String
+            +update(appointmentId, status, notes) String
+        }
+        class AdminController {
+            +dashboard() String
+            +addDoctor(DoctorForm) String
+            +saveDepartment(Department) String
+            +patients(search) String
+        }
+        class ProfileController {
+            +profile() String
+            +saveProfile(ProfileForm) String
+            +history() String
+        }
+    }
+
+    namespace Services {
+        class UserService {
+            +login(email, password) Optional~User~
+            +registerPatient(RegisterForm) User
+            +updateProfile(User, ProfileForm) User
+            +addDoctor(DoctorForm) void
+        }
+        class AppointmentService {
+            +book(patientId, BookingForm) String
+            +cancel(patientId, appointmentId) boolean
+            +updateByDoctor(doctorId, id, status, notes) boolean
+        }
+        class ActivityLogService {
+            +log(userId, action) void
+        }
+    }
+
+    namespace Repositories {
+        class UserRepository
+        class DoctorRepository
+        class DepartmentRepository
+        class AppointmentRepository
+        class ActivityLogRepository
+    }
+
+    class JpaRepository~T, ID~ {
+        <<interface>>
+        +save(T) T
+        +findById(ID) Optional~T~
+        +findAll() List~T~
+        +delete(T) void
+        +count() long
+    }
+
+    class AuthInterceptor {
+        +preHandle() boolean
+    }
+
+    AuthInterceptor ..> AdminController : checks role before
+    AuthInterceptor ..> DoctorController : checks role before
+    AuthInterceptor ..> PatientController : checks role before
+    AuthInterceptor ..> ProfileController : checks login before
+
+    note "Controllers also call repositories directly for simple reads and deletes (lists, counts, search)."
+
+    AuthController --> UserService
+    AuthController --> ActivityLogService
+    PatientController --> AppointmentService
+    PatientController --> ActivityLogService
+    DoctorController --> AppointmentService
+    DoctorController --> ActivityLogService
+    AdminController --> UserService
+    AdminController --> ActivityLogService
+    ProfileController --> UserService
+    ProfileController --> ActivityLogService
+
+    UserService --> UserRepository
+    UserService --> DoctorRepository
+    UserService --> DepartmentRepository
+    AppointmentService --> AppointmentRepository
+    AppointmentService --> DoctorRepository
+    ActivityLogService --> ActivityLogRepository
+
+    UserRepository --|> JpaRepository
+    DoctorRepository --|> JpaRepository
+    DepartmentRepository --|> JpaRepository
+    AppointmentRepository --|> JpaRepository
+    ActivityLogRepository --|> JpaRepository

@@ -27,6 +27,22 @@ Patients book appointments online, doctors manage the appointments booked with t
 | Operations history | `ActivityLog` entity, **History** page (`/history`) |
 | **Bonus: cookie handling** | "Remember my email" on the login page (`rememberedEmail` cookie) |
 
+## System design (UML) and database schema
+
+Diagram sources (Mermaid) and PNGs are in [`docs/diagrams/`](docs/diagrams). The SQL schema is in [`database/schema.sql`](database/schema.sql).
+
+**UML class diagram – domain model**
+
+![UML class diagram](docs/diagrams/class-diagram.png)
+
+**UML class diagram – MVC layers**
+
+![MVC layers diagram](docs/diagrams/layers-diagram.png)
+
+**Database schema – ER diagram**
+
+![ER diagram](docs/diagrams/er-diagram.png)
+
 ## Demo accounts (password for all: `password`)
 
 | Role | Email |
